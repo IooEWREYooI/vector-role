@@ -1,0 +1,41 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: 'Gather Local Users'
+      ansible.builtin.getent:
+        database: passwd
+      become: true
+
+    - name: 'Assert Vector User'
+      ansible.builtin.assert:
+        that:
+          - "'vector' in getent_passwd"
+
+    - name: 'Gather Vector Paths Stats'
+      ansible.builtin.stat:
+        path: "/usr/bin/vector"
+      become: true
+      register: vector_path
+
+    - name: 'Assert Vector Paths Stats'
+      ansible.builtin.assert:
+        that:
+          - "'vector' == vector_path.stat.pw_name"
+          - "'vector' == vector_path.stat.gr_name"
+          - "'0755' == vector_path.stat.mode"
+          - vector_path.stat.exists
+
+    - name: 'Gather Vector Config Files Stats'
+      ansible.builtin.stat:
+        path: "/etc/vector/vector.yaml"
+      become: true
+      register: vector_conf_path
+
+    - name: 'Assert Vector Config Files Stats'
+      ansible.builtin.assert:
+        that:
+          - "'vector' == vector_path.stat.pw_name"
+          - "'vector' == vector_path.stat.gr_name"
+          - vector_conf_path.stat.exists

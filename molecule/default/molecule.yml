@@ -1,0 +1,49 @@
+---
+driver:
+  name: docker
+
+lint: |
+  ansible-lint .
+  yamllint .
+
+platforms:
+  - name: rockylinux10-vector-test
+    image: geerlingguy/docker-rockylinux10-ansible
+    pre_build_image: true
+    privileged: true
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    cgroupns_mode: host
+  - name: ubuntu22-vector-test
+    image:  geerlingguy/docker-ubuntu2204-ansible
+    pre_build_image: true
+    privileged: true
+    capabilities:
+      - SYS_ADMIN
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+
+scenario:
+  test_sequence:
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - converge
+    - verify
+    - cleanup
+    - destroy
+
+provisioner:
+  name: ansible
+  connection_options:
+    ansible_user: root
+
+verifier:
+  name: ansible
