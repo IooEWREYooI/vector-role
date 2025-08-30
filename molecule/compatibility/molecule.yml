@@ -1,0 +1,45 @@
+---
+driver:
+  name: podman
+
+platforms:
+#  - name: rockylinux10-vector-test
+#    image: geerlingguy/docker-rockylinux10-ansible
+#    pre_build_image: true
+#    privileged: true
+#    tmpfs:
+#      - /run
+#      - /tmp
+#    volumes:
+#      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+#  security_opts:
+#    - label=disable
+  - name: ubuntu22-vector-test
+    image:  docker.io/geerlingguy/docker-ubuntu2204-ansible
+    pre_build_image: true
+    privileged: true
+    cgroupns: host
+    security_opts:
+      - label=disable
+      - apparmor=unconfined
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - converge
+    - destroy
+
+provisioner:
+  name: ansible
+  connection_options:
+    ansible_user: root
+    ansible_connection: podman
+
+verifier:
+  name: ansible
