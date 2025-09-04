@@ -1,0 +1,8 @@
+---
+  - name: Create file with context
+    hosts: localhost
+    roles:
+      - yakov_m.yandex_cloud_elk.write_file
+    vars:
+      path: './try.txt'
+      content: "It works!"

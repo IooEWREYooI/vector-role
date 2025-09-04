@@ -1,0 +1,6 @@
+# tasks file for write_file
+---
+  - name: Create file with context
+    my_own_module:
+      path: "{{ path }}"
+      content: "{{ content }}"

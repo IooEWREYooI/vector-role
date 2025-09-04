@@ -1,0 +1,9 @@
+---
+- name: Module test
+  hosts: localhost
+  tasks:
+
+  - name: Create file with context
+    yakov_m.yandex_cloud_elk.my_own_module:
+      path: './try.txt'
+      content: "It works"
